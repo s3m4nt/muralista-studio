@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { AccountForm } from '@/components/account-form';
+import { InviteForm } from '@/components/invite-form';
+import { Avatar } from '@/components/avatar';
 
 export default async function AccountPage({
   searchParams,
@@ -23,9 +25,16 @@ async function Account({ welcome }: { welcome: boolean }) {
 
   const { data: me } = await supabase
     .from('profiles')
-    .select('full_name, avatar_color')
+    .select('full_name, avatar_color, is_caretaker')
     .eq('id', user!.id)
     .maybeSingle();
+
+  // Everyone signed in can see who else is here; that is what the profiles
+  // policy already allows. Only a caretaker gets the invite form.
+  const { data: team } = await supabase
+    .from('profiles')
+    .select('id, full_name, initials, avatar_color, is_caretaker')
+    .order('full_name');
 
   return (
     <main className="px-[var(--gutter-page)] py-[var(--space-10)] max-[900px]:px-[var(--space-5)]">
@@ -44,6 +53,35 @@ async function Account({ welcome }: { welcome: boolean }) {
           avatarColor={me?.avatar_color ?? null}
         />
       </div>
+
+      <section className="mt-[var(--space-10)] max-w-[640px]">
+        <h2 className="t-heading-lg text-ink-primary">People</h2>
+        <p className="t-body-sm mt-[var(--space-2)] text-ink-muted">
+          Everyone with an account. A contact on a job is not an account;
+          these are the people who can sign in.
+        </p>
+
+        <ul className="mt-[var(--space-5)] grid gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-border-subtle bg-surface-raised p-[var(--space-5)]">
+          {team?.map((p) => (
+            <li key={p.id} className="flex items-center gap-[var(--space-3)]">
+              <Avatar
+                name={p.full_name}
+                initials={p.initials}
+                color={p.avatar_color}
+              />
+              {p.is_caretaker && (
+                <span className="t-caption ml-auto text-ink-muted">Caretaker</span>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        {me?.is_caretaker && (
+          <div className="mt-[var(--space-5)]">
+            <InviteForm />
+          </div>
+        )}
+      </section>
     </main>
   );
 }

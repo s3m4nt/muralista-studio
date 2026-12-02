@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { ProjectCard } from '@/components/project-card';
+import { NewProject, type Client } from '@/components/new-project';
+import type { ProjectStatus } from '@/lib/status';
 
 export default function Dashboard() {
   return (
@@ -13,23 +15,20 @@ export default function Dashboard() {
 async function Projects() {
   const supabase = await createClient();
 
-  const { data: projects } = await supabase
-    .from('projects')
-    .select('id, slug, name, phase, location, photo_path, photo_alt, organizations(name, approval_status)')
-    .order('phase');
-
-  // Status comes from the client's approval state first, since nothing is a
-  // commission until the district says so.
-  function statusFor(phase: string, approval?: string) {
-    if (phase === 'complete') return 'Installed' as const;
-    if (approval === 'proposed') return 'In review' as const;
-    if (phase === 'active' || phase === 'pilot') return 'Approved' as const;
-    return 'Draft' as const;
-  }
+  const [{ data: clients }, { data: projects }] = await Promise.all([
+    supabase.from('organizations').select('id, name').order('name'),
+    supabase
+      .from('projects')
+      .select('id, slug, name, status, location, photo_path, photo_alt, organizations(name)')
+      .order('name'),
+  ]);
 
   return (
     <main className="px-[var(--gutter-page)] py-[var(--space-10)] max-[900px]:px-[var(--space-5)]">
-      <h1 className="t-display-md text-ink-primary">Projects</h1>
+      <div className="flex flex-wrap items-center justify-between gap-[var(--space-4)]">
+        <h1 className="t-display-md text-ink-primary">Projects</h1>
+        <NewProject clients={(clients ?? []) as Client[]} />
+      </div>
       <p className="t-body mt-[var(--space-3)] max-w-[52ch] text-ink-secondary">
         Every mural from proposal through install. Open one to work on its record.
       </p>
@@ -42,7 +41,7 @@ async function Projects() {
               key={p.id}
               href={`/projects/${p.slug}`}
               title={p.name}
-              status={statusFor(p.phase, org?.approval_status)}
+              status={p.status as ProjectStatus}
               site={p.location}
               client={org?.name ?? null}
               code={null}
@@ -59,7 +58,7 @@ async function Projects() {
 
       {projects?.length === 0 && (
         <p className="t-body mt-[var(--space-8)] text-ink-secondary">
-          No projects yet. Add one to get started.
+          No projects yet. Use New project above to add the first one.
         </p>
       )}
     </main>

@@ -22,6 +22,7 @@ export async function SiteHeader() {
   const nav = user
     ? [
         { href: '/dashboard', label: 'Projects' },
+        { href: '/inquiries', label: 'Inquiries' },
         { href: '/account', label: 'Account' },
       ]
     : [
@@ -47,28 +48,39 @@ export async function SiteHeader() {
           {BRAND.name}.
         </Link>
 
-        <nav className="ml-auto hidden gap-[var(--space-6)] md:flex">
-          {nav.map((i) => (
-            <Link key={i.href} href={i.href} className={link}>
-              {i.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-[var(--space-4)] md:ml-[var(--space-6)]">
-          {user ? (
+        {/* Who you are comes first, then where you can go. */}
+        <div className="ml-auto flex items-center gap-[var(--space-6)]">
+          {user && (
             <>
               <Avatar
                 name={me?.full_name ?? null}
                 initials={me?.initials ?? null}
                 color={me?.avatar_color ?? null}
               />
-              <form action={signOut}>
-                <button type="submit" className={`${link} min-h-[44px]`}>
-                  Sign out
-                </button>
-              </form>
+              {/* A hairline rather than the | glyph: it sits on the optical
+                  centre and keeps its weight, which a pipe character does
+                  not across fonts and sizes. */}
+              <span
+                aria-hidden
+                className="h-[18px] w-px shrink-0 bg-border-strong [[data-theme=dark]_&]:bg-[rgba(242,245,240,0.3)]"
+              />
             </>
+          )}
+
+          <nav className="hidden gap-[var(--space-6)] md:flex">
+            {nav.map((i) => (
+              <Link key={i.href} href={i.href} className={link}>
+                {i.label}
+              </Link>
+            ))}
+          </nav>
+
+          {user ? (
+            <form action={signOut}>
+              <button type="submit" className={`${link} min-h-[44px]`}>
+                Sign out
+              </button>
+            </form>
           ) : (
             <LoginModal />
           )}

@@ -2,47 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { EDITABLE, type EditableTable } from '@/lib/editable';
 
-// Row Level Security guards ROWS, not columns. Without this allowlist a
-// crafted request could set profiles.is_caretaker, or flip a row's
-// visibility from restricted to public.
-//
-// Deliberately absent everywhere: visibility, is_caretaker, org_id, every
-// id and foreign key, and every audit column. Those change through
-// considered controls, never by clicking a bit of text.
-const EDITABLE = {
-  projects: [
-    'name', 'description', 'location', 'notes',
-    'photo_path', 'photo_alt', 'photo_credit',
-  ],
-  wall_surfaces: [
-    'label', 'surface_type', 'condition_notes', 'prep_notes',
-    'width_low_ft', 'width_high_ft', 'height_low_ft', 'height_high_ft',
-    'area_sq_ft', 'is_field_verified',
-  ],
-  satellite_artworks: [
-    'title', 'campus_location', 'corresponds_to', 'clue_notes', 'sequence_no',
-  ],
-  status_updates: [
-    'updated_on', 'recent_progress', 'next_actions',
-    'pending_decisions', 'upcoming_milestones',
-  ],
-  decision_log: [
-    'meeting_name', 'met_on', 'location', 'participants',
-    'decision', 'status', 'next_step', 'due_target', 'due_actual', 'due_confirmed',
-  ],
-  programs: ['name', 'kind', 'description'],
-  schools: ['name', 'directory_no'],
-  puzzle_keys: ['puzzle_answer', 'wheel_position', 'extract_output'],
-  contacts: ['name', 'role', 'email', 'phone', 'notes'],
-  job_items: [
-    'description', 'supplier', 'quantity', 'unit', 'unit_cost',
-    'rental_start', 'rental_end', 'is_cost_confirmed', 'is_ordered',
-    'notes', 'sort_order',
-  ],
-} as const;
-
-type Table = keyof typeof EDITABLE;
+type Table = EditableTable;
 export type Cast = 'text' | 'number' | 'boolean' | 'date';
 
 export type UpdateResult =

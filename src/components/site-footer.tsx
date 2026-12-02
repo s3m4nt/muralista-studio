@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { cacheLife } from 'next/cache';
 import { BRAND } from '@/lib/brand';
 
 const NAV = [
@@ -10,11 +11,19 @@ const NAV = [
 
 const ACCOUNT = [{ href: '/login', label: 'Project sign in' }];
 
-export function SiteFooter() {
-  // Server-rendered: the real current year, no client script, no hydration
-  // mismatch.
-  const year = new Date().getFullYear();
+// The year is the one thing on this page that changes by itself, and
+// cacheComponents refuses to prerender an unstable value. Caching it for a
+// day keeps the whole footer static, costs one re-render a day, and is at
+// most a few hours wrong on New Year's Eve. The alternatives are worse: a
+// client component means the year is missing from the HTML, and making the
+// footer dynamic drops static rendering for every public page.
+async function CopyrightYear() {
+  'use cache';
+  cacheLife('days');
+  return <>{new Date().getFullYear()}</>;
+}
 
+export function SiteFooter() {
   const heading = 't-caption text-ink-muted';
   // 29px rather than the system's 44px minimum. Set deliberately for the
   // footer sitemap, where 44px rows read as a column of air.
@@ -70,7 +79,7 @@ export function SiteFooter() {
       </div>
 
       <p className="t-caption mt-[var(--space-5)] border-t border-border-subtle pt-[var(--space-4)] text-ink-muted">
-        &copy; {year} {BRAND.name}. All rights reserved.
+        &copy; <CopyrightYear /> {BRAND.name}. All rights reserved.
       </p>
     </footer>
   );

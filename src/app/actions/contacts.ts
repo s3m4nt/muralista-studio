@@ -12,6 +12,9 @@ export async function addContact(input: {
   schoolId?: string | null;
   name: string;
   role?: string;
+  email?: string;
+  phone?: string;
+  notes?: string;
   path: string;
 }): Promise<Result> {
   if (!input.name.trim()) return { ok: false, error: 'A name is required.' };
@@ -23,6 +26,9 @@ export async function addContact(input: {
     school_id: input.schoolId ?? null,
     name: input.name.trim(),
     role: input.role?.trim() || null,
+    email: input.email?.trim() || null,
+    phone: input.phone?.trim() || null,
+    notes: input.notes?.trim() || null,
   });
 
   if (error) return { ok: false, error: error.message };

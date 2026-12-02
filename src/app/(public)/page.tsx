@@ -13,7 +13,7 @@ import {
   CelebrateIcon,
 } from '@/components/process-icons';
 
-const SECTORS = ['Schools', 'Libraries', 'Parks', 'Civic spaces'];
+const SECTORS = ['Schools', 'Libraries', 'Parks', 'Civic Spaces'];
 
 const PROCESS = [
   { step: 'Sketch it', Icon: SketchIcon, body: 'Site visit, measurements, and concepts developed with the school and the community.' },
@@ -36,7 +36,7 @@ export default function Home() {
         />
         <Scrim variant="edge" />
 
-        <div className="relative mt-[2em] flex flex-1 flex-col justify-center px-[var(--gutter-page)] pt-[var(--space-12)] max-[900px]:px-[var(--space-5)]">
+        <div className="relative mt-[2em] flex flex-1 flex-col justify-center px-[var(--gutter-page)] pt-[var(--space-12)] max-[900px]:mt-0 max-[900px]:px-[var(--space-5)] max-[900px]:pt-[var(--space-8)]">
           <p className="t-eyebrow text-overlay-muted">Art &middot; Education &middot; Community</p>
 
           {/* Two sentences, two lines. Neither breaks mid-phrase, so the
@@ -62,8 +62,8 @@ export default function Home() {
 
         </div>
 
-        <div className="relative flex h-[clamp(160px,22vh,215px)] shrink-0 items-center justify-center px-[var(--gutter-page)] max-[900px]:px-[var(--space-5)]">
-          <ul className="mb-[5em] flex flex-nowrap items-center justify-center gap-x-[clamp(0.4rem,1.8vw,var(--space-8))]">
+        <div className="relative flex h-[clamp(160px,22vh,215px)] shrink-0 items-center justify-center px-[var(--gutter-page)] max-[900px]:h-auto max-[900px]:px-[var(--space-5)] max-[900px]:pb-[var(--space-8)] max-[900px]:pt-[var(--space-6)]">
+          <ul className="mb-[5em] flex flex-nowrap items-center justify-center gap-x-[clamp(0.4rem,1.8vw,var(--space-8))] max-[900px]:mb-0">
             {SECTORS.map((sector, i) => (
               <li
                 key={sector}
@@ -96,12 +96,14 @@ export default function Home() {
         <p className="t-body-lg mt-[var(--space-6)] max-w-[52ch] text-ink-secondary">
           {BRAND.mission}
         </p>
-        <p className="t-heading-sm mt-[var(--space-6)] text-brand-500">
+        {/* A placeholder line, knowingly. One step up the scale so it reads
+            as a close rather than a footnote. */}
+        <p className="t-heading-md mt-[var(--space-6)] text-brand-500">
           {BRAND.tagline}
         </p>
       </SplitSection>
 
-      <section id="process" className="border-t border-border-subtle px-[var(--gutter-page)] py-[var(--space-12)] max-[900px]:px-[var(--space-5)]">
+      <section id="process" className="border-t border-border-subtle px-[var(--gutter-page)] py-[var(--space-12)] max-[900px]:px-[var(--space-5)] max-[900px]:py-[var(--space-8)]">
         <h2 className="t-display-lg text-ink-primary">Process</h2>
         <ol className="mt-[var(--space-8)] grid gap-[var(--space-5)] sm:grid-cols-2 xl:grid-cols-4">
           {PROCESS.map((p) => (
@@ -121,7 +123,7 @@ export default function Home() {
         </ol>
       </section>
 
-      <section id="work" className="border-t border-border-subtle px-[var(--gutter-page)] py-[var(--space-12)] max-[900px]:px-[var(--space-5)]">
+      <section id="work" className="border-t border-border-subtle px-[var(--gutter-page)] py-[var(--space-12)] max-[900px]:px-[var(--space-5)] max-[900px]:py-[var(--space-8)]">
         <h2 className="t-display-lg text-ink-primary">Our work</h2>
 
         <div className="mt-[var(--space-8)] grid items-start gap-[var(--space-8)] lg:grid-cols-[1fr_1.15fr]">
@@ -157,7 +159,7 @@ export default function Home() {
 
       <section id="contact" className="border-t border-border-subtle">
         <div className="grid lg:grid-cols-2">
-          <div className="px-[var(--gutter-page)] py-[var(--space-12)] max-[900px]:px-[var(--space-5)]">
+          <div className="px-[var(--gutter-page)] py-[var(--space-12)] max-[900px]:px-[var(--space-5)] max-[900px]:py-[var(--space-8)]">
             <h2 className="t-display-lg text-ink-primary">Contact</h2>
             <p className="t-body-lg mt-[var(--space-5)] max-w-[44ch] text-ink-secondary">
               If you have a wall and a community that would use it, tell us

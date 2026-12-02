@@ -23,7 +23,7 @@ export function SplitSection({
   return (
     <section
       id={id}
-      className={`px-[var(--gutter-page)] py-[var(--space-12)] max-[900px]:px-[var(--space-5)] ${
+      className={`px-[var(--gutter-page)] py-[var(--space-12)] max-[900px]:px-[var(--space-5)] max-[900px]:py-[var(--space-8)] ${
         divider ? 'border-t border-border-subtle' : ''
       }`}
     >

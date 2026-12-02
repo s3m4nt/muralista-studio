@@ -1,20 +1,11 @@
 import Link from 'next/link';
 import { ArtField } from './art-field';
-
-type Status = 'Draft' | 'In review' | 'Approved' | 'Installed' | 'Declined';
-
-const STATUS: Record<Status, string> = {
-  Draft: 'text-ink-muted',
-  'In review': 'text-state-warning',
-  Approved: 'text-state-success',
-  Installed: 'text-brand-500',
-  Declined: 'text-state-danger',
-};
+import { STATUS, type ProjectStatus } from '@/lib/status';
 
 type Props = {
   href: string;
   title: string;
-  status: Status;
+  status: ProjectStatus;
   site: string | null;
   client: string | null;
   code: string | null;
@@ -26,7 +17,7 @@ export function ProjectCard({
   href, title, status, site, client, code, thumb, footer,
 }: Props) {
   return (
-    <article className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface-raised p-[var(--space-5)] shadow-[var(--shadow-sm)] transition-colors hover:border-border-strong">
+    <article className="relative rounded-[var(--radius-lg)] border border-border-subtle bg-surface-raised p-[var(--space-5)] shadow-[var(--shadow-sm)] transition-colors hover:border-border-strong focus-within:border-ink-primary">
       {thumb ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -48,14 +39,21 @@ export function ProjectCard({
       )}
 
       <div className="mt-[var(--space-4)] flex items-start justify-between gap-[var(--space-4)]">
-        {/* The title is the link, not the whole card. */}
+        {/* One real link, stretched over the whole card. The anchor stays on
+            the title so the keyboard and a screen reader get the name of the
+            thing, while the pointer gets the card. */}
         <h3 className="t-heading-md">
-          <Link href={href} className="text-ink-primary hover:underline">
+          <Link
+            href={href}
+            className="text-ink-primary after:absolute after:inset-0 after:content-[''] hover:underline"
+          >
             {title}
           </Link>
         </h3>
-        <span className={`t-body-sm shrink-0 font-medium ${STATUS[status]}`}>
-          {status}
+        <span className="t-body-sm flex shrink-0 items-center gap-[var(--space-2)] font-medium text-ink-secondary">
+          <span aria-hidden
+            className={`h-[8px] w-[8px] rounded-full ${STATUS[status].dot}`} />
+          {STATUS[status].label}
         </span>
       </div>
 

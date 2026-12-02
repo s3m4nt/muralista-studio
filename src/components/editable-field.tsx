@@ -2,6 +2,10 @@
 
 import { useState, useTransition } from 'react';
 import { updateField, type Cast } from '@/app/actions/records';
+import { useRecordVersion } from './record-version';
+import { formatPhone, telHref } from '@/lib/phone';
+import { PhoneIcon } from './icons';
+import { formatUrl, httpHref } from '@/lib/url';
 
 type Props = {
   table: string;
@@ -15,6 +19,8 @@ type Props = {
   placeholder?: string;
   suffix?: string;
   path?: string;
+  /** Render the stored value as a dialable, mailable or browsable link. */
+  link?: 'tel' | 'email' | 'url';
 };
 
 // The affordance. Without it a value that happens to be editable looks
@@ -40,14 +46,14 @@ function PencilIcon({ className = '' }: { className?: string }) {
 
 export function EditableField({
   table, id, column, value, version, label,
-  cast = 'text', multiline = false, placeholder = 'Not set', suffix, path,
+  cast = 'text', multiline = false, placeholder = 'Not set', suffix, path, link,
 }: Props) {
   const asString = value === null || value === undefined ? '' : String(value);
 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(asString);
   const [current, setCurrent] = useState(asString);
-  const [ver, setVer] = useState(version);
+  const { version: ver, setVersion: setVer } = useRecordVersion(version);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -88,6 +94,32 @@ export function EditableField({
   }
 
   if (!editing) {
+    const edit = () => { setDraft(current); setEditing(true); };
+
+    const display =
+      current === ''
+        ? placeholder
+        : (link === 'tel'
+            ? formatPhone(current)
+            : link === 'url'
+              ? formatUrl(current)
+              : current) + (suffix ? ` ${suffix}` : '');
+
+    const href =
+      current === ''
+        ? null
+        : link === 'tel'
+          ? telHref(current)
+          : link === 'email'
+            ? `mailto:${current}`
+            : link === 'url'
+              ? httpHref(current)
+              : null;
+
+    // Only an external page leaves the app, so only it gets the new tab and
+    // the mark that warns you it will.
+    const external = link === 'url';
+
     return (
       <div className="overflow-hidden rounded-[var(--radius-md)] border border-border-subtle">
         {/* Label sits on a sunken band with a rule under it, so it reads as a
@@ -95,19 +127,48 @@ export function EditableField({
         <p className="t-caption border-b border-border-subtle bg-surface-sunken px-[var(--space-3)] py-[var(--space-2)] text-ink-muted">
           {label}
         </p>
-        <button
-          type="button"
-          onClick={() => { setDraft(current); setEditing(true); }}
-          aria-label={`Edit ${label.toLowerCase()}`}
-          className="group t-body flex min-h-[44px] w-full items-start gap-[var(--space-3)] px-[var(--space-3)] py-[var(--space-3)] text-left hover:bg-surface-sunken"
-        >
-          <span className="flex-1">
-            {current !== ''
-              ? <span className="text-ink-primary">{current}{suffix ? ` ${suffix}` : ''}</span>
-              : <span className="text-ink-muted">{placeholder}</span>}
-          </span>
-          <PencilIcon className="mt-[2px] h-[14px] w-[14px] shrink-0 text-ink-muted transition-colors group-hover:text-brand-500" />
-        </button>
+        <div className="group flex items-start">
+          {/* A linked value is an anchor, not a button, so one tap dials or
+              composes. The pencil is its own control beside it, because an
+              anchor inside a button is neither valid nor operable. */}
+          {href ? (
+            <a
+              href={href}
+              target={external ? '_blank' : undefined}
+              rel={external ? 'noreferrer noopener' : undefined}
+              className="t-body flex min-h-[44px] flex-1 items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-3)] text-brand-500 hover:underline"
+            >
+              {link === 'tel' && <PhoneIcon className="h-[14px] w-[14px] shrink-0" />}
+              {display}
+              {external && (
+                <>
+                  <span aria-hidden>&#8599;</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </>
+              )}
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={edit}
+              aria-label={`Edit ${label.toLowerCase()}`}
+              className="t-body min-h-[44px] flex-1 px-[var(--space-3)] py-[var(--space-3)] text-left hover:bg-surface-sunken"
+            >
+              {current !== ''
+                ? <span className="text-ink-primary">{display}</span>
+                : <span className="text-ink-muted">{placeholder}</span>}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={edit}
+            aria-label={`Edit ${label.toLowerCase()}`}
+            className="flex min-h-[44px] w-[44px] shrink-0 items-center justify-center text-ink-muted transition-colors hover:text-brand-500 group-hover:text-brand-500"
+          >
+            <PencilIcon className="h-[14px] w-[14px]" />
+          </button>
+        </div>
       </div>
     );
   }

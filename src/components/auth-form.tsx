@@ -34,13 +34,25 @@ export function AuthForm({ onDone }: { onDone?: () => void }) {
       return;
     }
 
+    // shouldCreateUser defaults to TRUE, which quietly turns "email me a
+    // link" into open registration: any address at all gets an account.
+    // This app is invitation only, so a link is only ever sent to someone
+    // who already has one.
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
     });
     setBusy(false);
-    if (error) setError(error.message);
-    else setSent(true);
+    if (error) {
+      setError(
+        /signups not allowed|not found|invalid/i.test(error.message)
+          ? 'No account for that address. Ask Brian to send you an invitation.'
+          : error.message,
+      );
+    } else setSent(true);
   }
 
   if (sent) {
