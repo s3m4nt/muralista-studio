@@ -1,0 +1,29 @@
+/* Hand-written. Unlike globals.css, nothing generates this file, so what is
+   here survives regenerating the design system.
+
+   It holds rules the app needs that tokens.json does not yet express. Each
+   one is a candidate to move into the design system, at which point delete
+   it from here rather than leaving both.
+
+   These rules are deliberately unlayered. globals.css defines the type
+   scale inside @layer components, and unlayered CSS outranks layered CSS in
+   the cascade whatever the source order, so these win without needing
+   !important or a specificity trick.
+
+   --------------------------------------------------------------------------
+   Display sizes on narrow viewports.
+
+   tokens.json carries a step-down usage note for display-xl only, so the
+   other two held their desktop size on a phone: every workspace h1 sat at
+   40px and the public page's h2s at 56px. Same proportions as display-xl's
+   own steps, so the scale keeps its intervals at every width. */
+
+@media (max-width: 900px) {
+  .t-display-lg { font-size: 40px; }
+  .t-display-md { font-size: 32px; }
+}
+
+@media (max-width: 560px) {
+  .t-display-lg { font-size: 34px; }
+  .t-display-md { font-size: 28px; }
+}

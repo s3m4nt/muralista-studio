@@ -132,18 +132,9 @@
   .t-mono-sm { font-family: var(--font-mono); font-size: 13px; line-height: 1.5; font-weight: 400; }
 }
 
-/* The display sizes step down, per their usage notes. Same proportions
-   throughout, so the scale keeps its intervals at every width. */
-@media (max-width: 900px) {
-  .t-display-xl { font-size: 48px; }
-  .t-display-lg { font-size: 40px; }
-  .t-display-md { font-size: 32px; }
-}
-@media (max-width: 560px) {
-  .t-display-xl { font-size: 38px; }
-  .t-display-lg { font-size: 34px; }
-  .t-display-md { font-size: 28px; }
-}
+/* display-xl steps down, per its usage note */
+@media (max-width: 900px) { .t-display-xl { font-size: 48px; } }
+@media (max-width: 560px) { .t-display-xl { font-size: 38px; } }
 
 html { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
