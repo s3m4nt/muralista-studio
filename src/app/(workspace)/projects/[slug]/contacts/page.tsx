@@ -4,20 +4,20 @@ import { createClient } from '@/lib/supabase/server';
 import { Contacts, type Contact } from '@/components/contacts';
 import { EDITOR, one, SECTION } from '../_shared';
 
-export default async function ContactsPage({
+export default function ContactsPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
   return (
     <Suspense fallback={null}>
-      <JobContacts slug={slug} />
+      <JobContacts params={params} />
     </Suspense>
   );
 }
 
-async function JobContacts({ slug }: { slug: string }) {
+async function JobContacts({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const supabase = await createClient();
   const path = `/projects/${slug}/contacts`;
 

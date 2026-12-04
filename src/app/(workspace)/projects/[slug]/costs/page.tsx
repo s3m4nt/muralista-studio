@@ -4,20 +4,20 @@ import { createClient } from '@/lib/supabase/server';
 import { JobItems, type JobItem } from '@/components/job-items';
 import { EDITOR, one, SECTION } from '../_shared';
 
-export default async function CostsPage({
+export default function CostsPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
   return (
     <Suspense fallback={null}>
-      <Costs slug={slug} />
+      <Costs params={params} />
     </Suspense>
   );
 }
 
-async function Costs({ slug }: { slug: string }) {
+async function Costs({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const supabase = await createClient();
   const path = `/projects/${slug}/costs`;
 

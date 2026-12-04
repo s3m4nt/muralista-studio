@@ -8,20 +8,20 @@ import {
 } from '@/components/wall-surfaces';
 import { EDITOR, one, CARD, SECTION } from '../_shared';
 
-export default async function WallPage({
+export default function WallPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
   return (
     <Suspense fallback={null}>
-      <Wall slug={slug} />
+      <Wall params={params} />
     </Suspense>
   );
 }
 
-async function Wall({ slug }: { slug: string }) {
+async function Wall({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const supabase = await createClient();
   const path = `/projects/${slug}/wall`;
 

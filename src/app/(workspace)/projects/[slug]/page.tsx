@@ -10,20 +10,20 @@ import { PhoneIcon } from '@/components/icons';
 import { RecordVersion } from '@/components/record-version';
 import { EDITOR, one, CARD, SECTION } from './_shared';
 
-export default async function OverviewPage({
+export default function OverviewPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
   return (
     <Suspense fallback={null}>
-      <Overview slug={slug} />
+      <Overview params={params} />
     </Suspense>
   );
 }
 
-async function Overview({ slug }: { slug: string }) {
+async function Overview({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const supabase = await createClient();
   const path = `/projects/${slug}`;
 

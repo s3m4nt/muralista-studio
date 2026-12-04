@@ -6,20 +6,20 @@ import { Attribution } from '@/components/attribution';
 import { RecordVersion } from '@/components/record-version';
 import { EDITOR, one, CARD, SECTION } from '../_shared';
 
-export default async function StatusPage({
+export default function StatusPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
   return (
     <Suspense fallback={null}>
-      <Status slug={slug} />
+      <Status params={params} />
     </Suspense>
   );
 }
 
-async function Status({ slug }: { slug: string }) {
+async function Status({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const supabase = await createClient();
   const path = `/projects/${slug}/status`;
 

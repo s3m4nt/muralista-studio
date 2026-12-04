@@ -4,20 +4,24 @@ import { AccountForm } from '@/components/account-form';
 import { InviteForm } from '@/components/invite-form';
 import { Avatar } from '@/components/avatar';
 
-export default async function AccountPage({
+export default function AccountPage({
   searchParams,
 }: {
   searchParams: Promise<{ welcome?: string }>;
 }) {
-  const { welcome } = await searchParams;
   return (
     <Suspense fallback={null}>
-      <Account welcome={welcome === '1'} />
+      <Account searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Account({ welcome }: { welcome: boolean }) {
+async function Account({
+  searchParams,
+}: {
+  searchParams: Promise<{ welcome?: string }>;
+}) {
+  const welcome = (await searchParams).welcome === '1';
   const supabase = await createClient();
   const {
     data: { user },

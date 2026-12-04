@@ -8,15 +8,13 @@ import type { ProjectStatus } from '@/lib/status';
 
 // Back link, job name, phase and the tab row. These stay put as you move
 // between tabs, so switching does not feel like leaving the job.
-export default async function ProjectLayout({
+export default function ProjectLayout({
   children,
   params,
 }: {
   children: React.ReactNode;
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-
   return (
     <main className="px-[var(--gutter-page)] pb-[var(--space-10)] pt-[var(--space-5)] max-[900px]:px-[var(--space-5)]">
       <Link
@@ -30,14 +28,35 @@ export default async function ProjectLayout({
       <Suspense
         fallback={<div className="mt-[var(--space-5)] min-h-[3rem]" aria-hidden />}
       >
-        <Heading slug={slug} />
+        <HeadingRow params={params} />
       </Suspense>
 
-      <ProjectTabs slug={slug} />
+      {/* Same, for the tab row: params is dynamic, so it cannot be read
+          above the boundary without blocking the whole route. */}
+      <Suspense
+        fallback={
+          <div
+            className="mt-[var(--space-5)] min-h-[44px] border-b border-border-subtle"
+            aria-hidden
+          />
+        }
+      >
+        <Tabs params={params} />
+      </Suspense>
 
       {children}
     </main>
   );
+}
+
+async function HeadingRow({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return <Heading slug={slug} />;
+}
+
+async function Tabs({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return <ProjectTabs slug={slug} />;
 }
 
 async function Heading({ slug }: { slug: string }) {
