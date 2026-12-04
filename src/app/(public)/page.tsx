@@ -36,14 +36,17 @@ export default function Home() {
         />
         <Scrim variant="edge" />
 
-        <div className="relative mt-[2em] flex flex-1 flex-col justify-center px-[var(--gutter-page)] pt-[var(--space-12)] max-[900px]:mt-0 max-[900px]:px-[var(--space-5)] max-[900px]:pt-[var(--space-8)]">
+        <div className="relative mt-[2em] flex flex-1 flex-col justify-center px-[var(--gutter-page)] pt-[var(--space-12)] max-[900px]:mt-0 max-[900px]:justify-start max-[900px]:px-[var(--space-5)] max-[900px]:pt-[var(--space-12)]">
           <p className="t-eyebrow text-overlay-muted">Art &middot; Education &middot; Community</p>
 
           {/* Two sentences, two lines. Neither breaks mid-phrase, so the
               measure is not allowed to decide where the thought ends. */}
           <h1 className="t-display-xl mt-[var(--space-5)] text-balance text-[clamp(2.5rem,5.2vw,4rem)] text-overlay-ink">
             <span className="block">Transforming walls.</span>
-            <span className="block">Inspiring communities.</span>
+            {/* Below 560px each sentence wraps to two lines, so the line
+                break alone stops telling you where one ends and the next
+                begins. The gap does that job instead. */}
+            <span className="block max-[560px]:mt-[var(--space-4)]">Inspiring communities.</span>
           </h1>
 
           <p className="t-body-lg mt-[var(--space-6)] max-w-[580px] text-overlay-muted">

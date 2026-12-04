@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { BRAND } from '@/lib/brand';
 import { Avatar } from './avatar';
 import { LoginModal } from './login-modal';
+import { MobileMenu } from './mobile-menu';
 import { signOut } from '@/app/actions';
 
 export async function SiteHeader() {
@@ -85,27 +86,7 @@ export async function SiteHeader() {
             <LoginModal />
           )}
 
-          {/* Narrow viewports: a disclosure rather than a hidden nav. Native
-              details gives keyboard support and Escape without any script. */}
-          <details className="relative md:hidden">
-            <summary
-              aria-label="Menu"
-              className="flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center text-ink-primary [[data-theme=dark]_&]:text-overlay-ink [&::-webkit-details-marker]:hidden"
-            >
-              <span aria-hidden className="text-xl leading-none">&#9776;</span>
-            </summary>
-            <nav className="absolute right-0 top-full z-30 mt-[var(--space-2)] min-w-[11rem] rounded-[var(--radius-md)] border border-border-subtle bg-surface-raised p-[var(--space-2)] shadow-[var(--shadow-md)]">
-              {nav.map((i) => (
-                <Link
-                  key={i.href}
-                  href={i.href}
-                  className="t-label block min-h-[44px] rounded-[var(--radius-sm)] px-[var(--space-3)] py-[var(--space-3)] text-ink-primary hover:bg-surface-sunken"
-                >
-                  {i.label}
-                </Link>
-              ))}
-            </nav>
-          </details>
+          <MobileMenu items={nav} />
         </div>
       </div>
     </header>

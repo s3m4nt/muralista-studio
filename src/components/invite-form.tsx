@@ -7,7 +7,7 @@ import { inviteUser } from '@/app/actions/invites';
 
 export function InviteForm() {
   const [open, setOpen] = useState(false);
-  const [caretaker, setCaretaker] = useState(true);
+  const [caretaker, setCaretaker] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -59,7 +59,7 @@ export function InviteForm() {
               onChange={(e) => setCaretaker(e.target.checked)}
               className="h-4 w-4 accent-[var(--brand-500)]"
             />
-            <span className="t-body-sm text-ink-primary">
+            <span className="t-body-sm text-state-danger">
               Caretaker: can see restricted material and invite others
             </span>
           </label>

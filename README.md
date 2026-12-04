@@ -26,7 +26,7 @@ edit.
 | Styling | Tailwind CSS v4, tokens generated from the design system |
 | Database | PostgreSQL via Supabase, region us-west-1 |
 | Auth | Supabase Auth, email and password, invitation only |
-| Hosting | Not yet deployed. Vercel when it is |
+| Hosting | Vercel, <https://muralista.vercel.app> |
 
 `cacheComponents` and `partialPrefetching` are on. Two consequences worth
 knowing:
@@ -56,11 +56,16 @@ npm run dev
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_SECRET_KEY=sb_secret_...
 ```
 
-Both come from Supabase under Project Settings, API Keys. The publishable
-key is designed to ship in the browser. The secret key is not, and is never
-needed by this app.
+All three come from Supabase under Project Settings, API Keys. The
+publishable key is designed to ship in the browser. The secret key is not.
+It bypasses Row Level Security completely, carries no `NEXT_PUBLIC_` prefix
+so Next cannot inline it into client code, and is read by exactly one
+module, `src/lib/supabase/admin.ts`, for exactly one job: issuing
+invitations. Leave it out and everything works except sending an invite,
+which fails with a message saying so.
 
 ---
 
@@ -78,6 +83,16 @@ applied; add a new one.
 | `0004_profile_on_signup.sql` | Creates a profile row whenever an account is created |
 | `0005_profile_names.sql` | Generated initials column and real display names |
 | `0006_project_slugs.sql` | URL slugs for projects |
+| `0007_notes_and_contacts.sql` | Notes on a project, and contacts as their own table rather than fields on a project |
+| `0008_job_items.sql` | Materials and equipment rentals per job, in one table since both are a description, a supplier and a quantity at a unit cost |
+| `0009_school_and_district_contacts.sql` | Public institutional contacts for the schools and the district. Tab 05 of the notebook was empty, so none of this came from it |
+| `0010_fix_missing_org_id.sql` | Fixes `record "old" has no field "org_id"` when editing a wall surface or satellite artwork |
+| `0011_project_photo.sql` | A photograph on the project: path, alt text and credit, because a path alone becomes a problem later |
+| `0012_project_site_phone.sql` | The number for the site itself, which belongs to the location rather than to a person |
+| `0013_project_status.sql` | One status chosen by a person, replacing a status derived from phase and approval state |
+| `0014_river_walk_photo.sql` | Photograph for the Prescott River Walk job, keyed on slug rather than name |
+| `0015_project_site_url.sql` | The site's own web address, beside its address and phone |
+| `0016_inquiries.sql` | Messages from the public contact form, replacing a `mailto:` link that silently did nothing for anyone without a desktop mail client |
 
 ### Security model
 
@@ -86,8 +101,15 @@ wrong and nothing visibly breaks, which is why it is written down.
 
 1. **Never use a Supabase secret key (`sb_secret_...`) in app code.** It
    bypasses Row Level Security entirely and silently voids every policy.
-   Both clients in `src/lib/supabase/` use the publishable key. If something
-   appears to need the secret key, the answer is a policy, not a key.
+   The browser, server and middleware clients in `src/lib/supabase/` all
+   use the publishable key, and almost nothing in the app sees anything
+   else. There is one deliberate exception: `admin.ts`, which exists solely
+   to issue invitations, because creating an auth user is not something a
+   policy can express. It is guarded three ways, since one guard is not
+   enough for a key like this: no `NEXT_PUBLIC_` prefix, a runtime check
+   that throws if it is ever reached in a browser, and a caretaker check in
+   the action that calls it. Anywhere else that appears to need the secret
+   key, the answer is a policy, not a key.
 
 2. **Every content table carries a `visibility` column**: `public`,
    `internal` or `restricted`. The four policies on each table are generated
@@ -135,23 +157,97 @@ wrong and nothing visibly breaks, which is why it is written down.
 
 ## Accounts
 
-Invitation only. There is no public signup and no self-service password
-reset, which is correct at four users and should be revisited at forty.
+Invitation only. There is no public signup, which is correct at four users
+and should be revisited at forty.
 
-To add someone:
+A caretaker invites people from inside the app, at `/account`. Supabase
+emails them a link, the link signs them in, and they set their own password
+on arrival. **No password ever changes hands.** The invite form takes their
+name and whether they are a caretaker; the name reaches their profile
+through the trigger in `0004`.
 
-1. Supabase, Authentication, Users, Add user. Their email, a temporary
-   password, with Auto Confirm User ticked.
-2. Give them the temporary password directly.
-3. They sign in and set their own password and display name at `/account`.
+The invite email goes out on Supabase's built-in mail service, which is
+limited to **two emails per hour for the whole project** and is meant for
+development. Custom SMTP removes the limit and is worth setting up before
+anyone outside the team depends on it. Deliverability to Hotmail and Yahoo
+is the real reason, not the rate limit.
 
-`is_caretaker` is never self-granted. It gates restricted content and is set
-by hand:
+`is_caretaker` is never self-granted. It gates restricted content and the
+ability to invite others. The invite form sets it; the first one has to be
+set by hand, since there is nobody to do the inviting:
 
 ```sql
-update profiles set is_caretaker = true
-where id = (select id from auth.users where email = '...');
+update public.profiles p set is_caretaker = true
+from auth.users u where u.id = p.id and u.email = '...';
 ```
+
+Supabase reports `Success. No rows returned` for that whether it matched a
+row or not, so check it rather than trusting it:
+
+```sql
+select u.email, p.is_caretaker
+from public.profiles p join auth.users u on u.id = p.id;
+```
+
+---
+
+## Deploying
+
+Vercel builds from `main` on every push. It clones the repo, runs
+`npm ci` against `package-lock.json`, runs `npm run build`, and serves the
+output. There is no server to provision: creating the project and deploying
+it are the same action.
+
+**Run `npm run build` locally before pushing anything that touches
+rendering.** `cacheComponents` prerenders every route at build time, and a
+route that reads request data outside a `<Suspense>` boundary fails the
+build rather than degrading quietly. Vercel runs the same command, so a
+local pass is a reliable predictor and a local failure saves a failed
+deployment.
+
+Three environment variables go on the Vercel project, and the two
+`NEXT_PUBLIC_` ones must be present **before the first build**: Next inlines
+their values into the browser bundle at build time, so adding them
+afterwards changes nothing until something triggers a rebuild.
+
+Supabase has to be told where the app lives, under Authentication, URL
+Configuration:
+
+- **Site URL**: the deployment's own URL. It is the fallback when no
+  redirect is given or the given one is refused, and it fills `{{ .SiteURL }}`
+  in the email templates.
+- **Redirect URLs**: every origin the app is reached from, each with a `/**`
+  suffix, plus `http://localhost:3000/**` for local work.
+
+The suffix matters. Both auth routes build their redirect from the request's
+own origin and point at a path, not the bare domain, so an entry without the
+wildcard matches nothing the app actually sends. Supabase's wildcard rules
+are the usual glob ones: a single `*` stops at a `/`, `**` crosses path
+segments.
+
+Skipping any of this is the usual cause of an invitation link landing on a
+broken page.
+
+Do not add Vercel's Supabase integration. It provisions a new Supabase
+project and injects its own environment variables, which collide with the
+ones above.
+
+---
+
+## Tests
+
+```bash
+npm test
+```
+
+Five files in `src/lib/`. The one that matters is `editable.test.ts`, which
+asserts the write allowlist never exposes an identity, ownership, audit or
+access control column. RLS guards rows; nothing guards columns except that
+list, so that test is the guard.
+
+Nothing signs in, creates a job, or proves RLS refuses a non-caretaker. That
+needs Playwright, a seeded user and a throwaway Supabase project, and is
+worth doing before the deployment is relied on.
 
 ---
 
@@ -162,13 +258,16 @@ src/
   app/
     (public)/      splash, dark and photographic
     (auth)/        sign in, on the dark ground
-    (workspace)/   projects, project records, account. Light.
+    (workspace)/   projects, project records, inquiries, account. Light.
+                   A job is five tabs: overview, status, wall, costs, contacts
     actions/       server actions, with the write allowlist
-    auth/callback  magic link and invite exchange
+    auth/callback  code exchange, for magic links
+    auth/confirm   token verification, for invitations and recovery
   components/      design system primitives and app components
   lib/
     brand.ts       name, tagline, mission. One edit to rebrand
-    supabase/      browser and server clients
+    supabase/      browser, server, middleware and admin clients
+    *.test.ts      unit tests, run with npm test
   proxy.ts         session refresh and route guarding
 supabase/migrations/
 public/            photography and drawings
@@ -222,3 +321,10 @@ changed in the system:
 - **No project code**, which the ProjectCard spec expects in `mono-sm`.
 - **The 42 notebook PDFs are not uploaded**, and the `documents` table is
   empty.
+- **Nothing is notified when an inquiry arrives.** The contact form's whole
+  job is the insert; the message waits on the Inquiries tab until someone
+  looks. A Supabase database webhook on insert is the version that needs no
+  app code.
+- **No custom SMTP.** Auth mail goes out on Supabase's built-in service,
+  which is development-grade: two per hour, and a shared sender that Hotmail
+  and Outlook are inclined to file as junk or drop outright.
