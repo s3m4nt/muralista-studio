@@ -1,24 +1,44 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { createClient } from '@/lib/supabase/server';
+import type { User } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabase/client';
 import { BRAND } from '@/lib/brand';
 import { Avatar } from './avatar';
 import { LoginModal } from './login-modal';
 import { MobileMenu } from './mobile-menu';
 import { signOut } from '@/app/actions';
 
-export async function SiteHeader() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+type Profile = {
+  full_name: string | null;
+  initials: string | null;
+  avatar_color: string | null;
+};
 
-  const { data: me } = user
-    ? await supabase
-        .from('profiles')
-        .select('full_name, initials, avatar_color')
-        .eq('id', user.id)
-        .maybeSingle()
-    : { data: null };
+export function SiteHeader() {
+  const [authState, setAuthState] = useState<{
+    user: User | null;
+    profile: Profile | null;
+  }>({ user: null, profile: null });
+  
+  useEffect(() => {
+    const getProfile = async () => {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      const { data: profile } = user
+        ? await supabase
+            .from('profiles') 
+            .select('full_name, initials, avatar_color')
+            .eq('id', user.id)
+            .maybeSingle()
+        : { data: null };
+      setAuthState({ user, profile });
+    };
+    getProfile();
+  }, []);
+  
+  const { user, profile: me } = authState;
 
   const nav = user
     ? [
@@ -44,7 +64,7 @@ export async function SiteHeader() {
       <div className="flex min-h-[72px] items-center gap-[var(--space-5)] px-[var(--gutter-page)] max-[900px]:px-[var(--space-5)]">
         <Link
           href="/"
-          className="t-heading-sm font-bold text-ink-primary [[data-theme=dark]_&]:text-overlay-ink"
+          className="brand-lockup t-heading-sm font-bold text-ink-primary [[data-theme=dark]_&]:text-overlay-ink"
         >
           {BRAND.name}.
         </Link>

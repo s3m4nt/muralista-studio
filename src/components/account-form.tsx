@@ -10,9 +10,14 @@ import { updateProfile } from '@/app/actions/profile';
 // The four caretaker colours from migration 0005.
 const COLORS = [
   { hex: '#c87f4f', name: 'Terracotta' },
-  { hex: '#7fa8c8', name: 'Slate blue' },
+  { hex: '#7fa8c8', name: 'Cornflower' },
   { hex: '#a8c87f', name: 'Sage' },
-  { hex: '#c87fa8', name: 'Rose' },
+  { hex: '#c87fa8', name: 'Coral' },
+  { hex: '#7fc8c8', name: 'Aqua' },
+  { hex: '#7fc87f', name: 'Emerald' },
+  { hex: '#a87fc8', name: 'Plum' },
+  { hex: '#c8a87f', name: 'Tangerine' },
+  { hex: '#7f7f7f', name: 'Steel' },
 ];
 
 type Props = {
@@ -74,7 +79,7 @@ export function AccountForm({ email, fullName, avatarColor }: Props) {
         <h2 className="t-heading-md text-ink-primary">How you appear</h2>
         <p className="t-body-sm text-ink-secondary">
           Your name and colour show on everything you create or change.
-          Signed in as {email}.
+          Signed in as <b>{fullName}, {email}</b>.
         </p>
 
         <Field
