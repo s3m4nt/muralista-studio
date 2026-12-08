@@ -74,7 +74,7 @@ export function AccountForm({ email, fullName, avatarColor }: Props) {
   }
 
   return (
-    <div className="grid max-w-[32rem] gap-[var(--space-10)]">
+    <div className="grid max-w-[32rem] gap-[var(--space-5)]">
       <form onSubmit={saveProfile} className="grid gap-[var(--space-4)]">
         <h2 className="t-heading-md text-ink-primary">How you appear</h2>
         <p className="t-body-sm text-ink-secondary">
@@ -128,11 +128,12 @@ export function AccountForm({ email, fullName, avatarColor }: Props) {
         </Button>
       </form>
 
-      <form onSubmit={savePassword} className="grid gap-[var(--space-4)] border-t border-border-subtle pt-[var(--space-8)]">
+      <form onSubmit={savePassword} className="grid gap-[var(--space-4)]">
         <h2 className="t-heading-md text-ink-primary">Set your password</h2>
         <p className="t-body-sm text-ink-secondary">
-          If you were given a temporary password, change it here. Nobody else
-          can see what you set.
+          Set a password here so you can sign in with your email and password
+          instead of emailing yourself a link every time. Nobody else can see
+          what you set.
         </p>
 
         <Field

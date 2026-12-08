@@ -176,11 +176,14 @@ An invited account has **no password until the person sets one**, so until
 they do, the only way in is an emailed link. Password sign-in returns
 `Invalid login credentials` for them, which is the same message Supabase
 returns for an address that does not exist: the error cannot tell the two
-apart, so do not read it as a wrong email. Both link routes therefore land
-on `/account?welcome=1`, which asks for a password straight away. Someone
-who signs in by link and never sets one keeps working only as long as that
-session lives; sessions here are set to never expire, so it can be weeks
-before they discover they have nothing to sign back in with.
+apart, so do not read it as a wrong email. The invitation link lands on
+`/account?welcome=1`, which asks for a password straight away; the
+"email me a link" option on the login page does not, and goes to the
+dashboard. So anyone whose invitation expired before they opened it comes
+in by the second route and is never asked. Someone who signs in by link
+and never sets a password keeps working only as long as that session
+lives; sessions here are set to never expire, so it can be weeks before
+they discover they have nothing to sign back in with.
 
 The invite email goes out on Supabase's built-in mail service, which is
 limited to **two emails per hour for the whole project** and is meant for
@@ -309,7 +312,8 @@ src/
     actions/       server actions, with the write allowlist
     auth/callback  code exchange, for magic links
     auth/confirm   token verification, for invitations and recovery
-                   both send a new arrival to /account?welcome=1
+                   invitations land on /account?welcome=1; the login
+                   page's own link does not
   components/      design system primitives and app components
   lib/
     brand.ts       name, tagline, mission. One edit to rebrand
