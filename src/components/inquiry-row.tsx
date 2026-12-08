@@ -28,7 +28,10 @@ export function InquiryRow({ inquiry }: { inquiry: Inquiry }) {
       if (!res.ok) {
         setHandled(!next);
         setError(res.error);
+        return;
       }
+      // The header's count lives outside this page, so tell it.
+      window.dispatchEvent(new Event('inquiries:changed'));
     });
   }
 

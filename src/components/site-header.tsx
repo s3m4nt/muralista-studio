@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { BRAND } from '@/lib/brand';
 import { Avatar } from './avatar';
 import { LoginModal } from './login-modal';
 import { MobileMenu } from './mobile-menu';
+import { NavBadge } from './nav-badge';
 import { signOut } from '@/app/actions';
 
 type Profile = {
@@ -40,10 +42,38 @@ export function SiteHeader() {
   
   const { user, profile: me } = authState;
 
-  const nav = user
+  // Messages nobody has replied to yet. Counted in the browser so the
+  // header, which persists across navigation, can refresh it: on every route
+  // change, when the tab regains focus, and when a row on the Inquiries page
+  // is ticked or unticked.
+  const pathname = usePathname();
+  const [openInquiries, setOpenInquiries] = useState(0);
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    const load = async () => {
+      const { count } = await createClient()
+        .from('inquiries')
+        .select('id', { count: 'exact', head: true })
+        .eq('handled', false);
+      if (!cancelled) setOpenInquiries(count ?? 0);
+    };
+    load();
+    window.addEventListener('focus', load);
+    window.addEventListener('inquiries:changed', load);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', load);
+      window.removeEventListener('inquiries:changed', load);
+    };
+  }, [userId, pathname]);
+
+  const nav: { href: string; label: string; badge?: number }[] = user
     ? [
         { href: '/dashboard', label: 'Projects' },
-        { href: '/inquiries', label: 'Inquiries' },
+        { href: '/inquiries', label: 'Inquiries', badge: openInquiries },
         { href: '/account', label: 'Account' },
       ]
     : [
@@ -90,8 +120,9 @@ export function SiteHeader() {
 
           <nav className="hidden gap-[var(--space-6)] md:flex">
             {nav.map((i) => (
-              <Link key={i.href} href={i.href} className={link}>
+              <Link key={i.href} href={i.href} className={`${link} inline-flex items-center`}>
                 {i.label}
+                <NavBadge count={i.badge} />
               </Link>
             ))}
           </nav>

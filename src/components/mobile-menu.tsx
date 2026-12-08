@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { NavBadge } from './nav-badge';
 
 // The narrow-viewport nav. A native <details> for the markup, because it
 // gives a real disclosure with no ARIA to get wrong, but details on its own
@@ -12,7 +13,7 @@ import Link from 'next/link';
 export function MobileMenu({
   items,
 }: {
-  items: { href: string; label: string }[];
+  items: { href: string; label: string; badge?: number }[];
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
 
@@ -68,9 +69,10 @@ export function MobileMenu({
             key={i.href}
             href={i.href}
             onClick={() => ref.current?.removeAttribute('open')}
-            className="t-label block min-h-[44px] rounded-[var(--radius-sm)] px-[var(--space-3)] py-[var(--space-3)] text-ink-primary hover:bg-surface-sunken"
+            className="t-label flex min-h-[44px] items-center rounded-[var(--radius-sm)] px-[var(--space-3)] py-[var(--space-3)] text-ink-primary hover:bg-surface-sunken"
           >
             {i.label}
+            <NavBadge count={i.badge} />
           </Link>
         ))}
       </nav>

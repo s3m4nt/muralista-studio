@@ -35,6 +35,10 @@ knowing:
   `'use cache'` and `cacheLife`.
 - Anything that reads request-time data, which includes every Supabase call
   because they read cookies, must sit inside a `<Suspense>` boundary.
+- `createClient()` in `src/lib/supabase/server.ts` calls `connection()`
+  first. supabase-js reads the clock to check token expiry, and Cache
+  Components rejects a clock read in anything it might prerender, so this
+  marks every caller as request-time in one place.
 
 Next 16 differs substantially from older versions. Read
 `node_modules/next/dist/docs/` before writing framework code.
@@ -47,7 +51,7 @@ Requires Node 22 or newer.
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in the two values
+cp .env.example .env.local   # then fill in the three values
 npm run dev
 ```
 
@@ -64,7 +68,8 @@ publishable key is designed to ship in the browser. The secret key is not.
 It bypasses Row Level Security completely, carries no `NEXT_PUBLIC_` prefix
 so Next cannot inline it into client code, and is read by exactly one
 module, `src/lib/supabase/admin.ts`, for exactly one job: issuing
-invitations. Leave it out and everything works except sending an invite,
+invitations. `scripts/invite-link.mjs` reads it from the same file for the
+same job. Leave it out and everything works except sending an invite,
 which fails with a message saying so.
 
 ---
@@ -77,7 +82,7 @@ applied; add a new one.
 
 | Migration | What it does |
 | --- | --- |
-| `0001_init.sql` | Twelve tables: organizations, initiatives, schools, projects, project_schools, wall_surfaces, satellite_artworks, programs, decision_log, status_updates, documents, record_snapshots, profiles |
+| `0001_init.sql` | Thirteen tables: organizations, initiatives, schools, projects, project_schools, wall_surfaces, satellite_artworks, programs, decision_log, status_updates, documents, record_snapshots, profiles |
 | `0002_rls.sql` | Row Level Security, the `app` helper schema, the attribution and snapshot trigger, and all grants |
 | `0003_puzzle_split_and_seed.sql` | Moves the restricted puzzle keys into their own table, then seeds the real Bradshaw data |
 | `0004_profile_on_signup.sql` | Creates a profile row whenever an account is created |
@@ -93,6 +98,7 @@ applied; add a new one.
 | `0014_river_walk_photo.sql` | Photograph for the Prescott River Walk job, keyed on slug rather than name |
 | `0015_project_site_url.sql` | The site's own web address, beside its address and phone |
 | `0016_inquiries.sql` | Messages from the public contact form, replacing a `mailto:` link that silently did nothing for anyone without a desktop mail client |
+| `0017_service_role_profiles.sql` | Grants `service_role` select and update on `profiles`, so inviting someone as a caretaker works. Without it the promotion fails with `permission denied for table profiles` |
 
 ### Security model
 
@@ -166,11 +172,34 @@ on arrival. **No password ever changes hands.** The invite form takes their
 name and whether they are a caretaker; the name reaches their profile
 through the trigger in `0004`.
 
+An invited account has **no password until the person sets one**, so until
+they do, the only way in is an emailed link. Password sign-in returns
+`Invalid login credentials` for them, which is the same message Supabase
+returns for an address that does not exist: the error cannot tell the two
+apart, so do not read it as a wrong email. Both link routes therefore land
+on `/account?welcome=1`, which asks for a password straight away. Someone
+who signs in by link and never sets one keeps working only as long as that
+session lives; sessions here are set to never expire, so it can be weeks
+before they discover they have nothing to sign back in with.
+
 The invite email goes out on Supabase's built-in mail service, which is
 limited to **two emails per hour for the whole project** and is meant for
 development. Custom SMTP removes the limit and is worth setting up before
 anyone outside the team depends on it. Deliverability to Hotmail and Yahoo
 is the real reason, not the rate limit.
+
+To invite someone without sending email, which is the reliable route to
+Hotmail and Yahoo addresses, run:
+
+```bash
+node --env-file=.env.local scripts/invite-link.mjs <email> "<Full Name>" [caretaker]
+```
+
+It creates the account the way the invite form does and prints a sign-in
+link to send them yourself. The link is a live credential and expires, so
+send it the same day and do not leave it in anything that persists. For an
+address that already exists it issues a magic link instead. It needs
+`SUPABASE_SECRET_KEY`, and the `caretaker` flag needs migration `0017`.
 
 `is_caretaker` is never self-granted. It gates restricted content and the
 ability to invite others. The invite form sets it; the first one has to be
@@ -188,6 +217,23 @@ row or not, so check it rather than trusting it:
 select u.email, p.is_caretaker
 from public.profiles p join auth.users u on u.id = p.id;
 ```
+
+---
+
+## Inquiries
+
+The public site's contact form writes to the `inquiries` table through the
+`submitInquiry` server action. A hidden honeypot field catches bots: a filled
+one is accepted and discarded so the bot learns nothing.
+
+Anonymous visitors can insert and nothing else. Any signed-in member can read
+messages and tick one as replied to, which records who and when. Only a
+caretaker can delete.
+
+The Inquiries link in the header carries a count of messages not yet replied
+to, and hides it at zero. The header counts in the browser, so it refreshes on
+every route change, when the tab regains focus, and when a row is ticked. It
+does not update by itself while a tab sits idle.
 
 ---
 
@@ -263,12 +309,14 @@ src/
     actions/       server actions, with the write allowlist
     auth/callback  code exchange, for magic links
     auth/confirm   token verification, for invitations and recovery
+                   both send a new arrival to /account?welcome=1
   components/      design system primitives and app components
   lib/
     brand.ts       name, tagline, mission. One edit to rebrand
     supabase/      browser, server, middleware and admin clients
     *.test.ts      unit tests, run with npm test
   proxy.ts         session refresh and route guarding
+scripts/           invite-link.mjs, for inviting without email
 supabase/migrations/
 public/            photography and drawings
 ```
@@ -322,8 +370,8 @@ changed in the system:
 - **The 42 notebook PDFs are not uploaded**, and the `documents` table is
   empty.
 - **Nothing is notified when an inquiry arrives.** The contact form's whole
-  job is the insert; the message waits on the Inquiries tab until someone
-  looks. A Supabase database webhook on insert is the version that needs no
+  job is the insert; the message waits on the Inquiries tab, and the header
+  count shows it the next time someone has the app open. A Supabase database webhook on insert is the version that needs no
   app code.
 - **No custom SMTP.** Auth mail goes out on Supabase's built-in service,
   which is development-grade: two per hour, and a shared sender that Hotmail
