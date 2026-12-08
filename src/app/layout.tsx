@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import './app-overrides.css';
+import { BRAND } from '@/lib/brand';
 
 const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'] });
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400'] });
 
 export const metadata: Metadata = {
-  title: 'MuralWorks',
-  description:
-    'MuralWorks enriches educational and community spaces through meaningful public art.',
+  title: BRAND.name,
+  description: `${BRAND.name} enriches educational and community spaces through meaningful public art.`,
 };
 
 export default function RootLayout({

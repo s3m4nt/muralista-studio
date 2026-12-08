@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { setInquiryHandled } from '@/app/actions/inquiries';
+import { BRAND } from '@/lib/brand';
 
 export type Inquiry = {
   id: string;
@@ -52,7 +53,7 @@ export function InquiryRow({ inquiry }: { inquiry: Inquiry }) {
       </div>
 
       <a
-        href={`mailto:${inquiry.email}?subject=${encodeURIComponent('Re: your message to MuralWorks')}`}
+        href={`mailto:${inquiry.email}?subject=${encodeURIComponent(`Re: your message to ${BRAND.name}`)}`}
         className="t-body-sm mt-[var(--space-1)] inline-flex min-h-[44px] items-center text-brand-500 hover:underline"
       >
         {inquiry.email}

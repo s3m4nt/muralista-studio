@@ -50,7 +50,7 @@ export default function Home() {
           </h1>
 
           <p className="t-body-lg mt-[var(--space-6)] max-w-[580px] text-overlay-muted">
-            MuralWorks brings people, ideas and resources together to create
+            {BRAND.name} brings people, ideas and resources together to create
             lasting works of art in our schools and communities.
           </p>
 
