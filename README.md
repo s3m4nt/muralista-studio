@@ -1,4 +1,4 @@
-# MuralWorks
+# Muralista Studio
 
 A private web app for planning and running mural projects. It replaces a
 binder of PDFs with one source of truth: wall measurements, surface
@@ -10,9 +10,8 @@ Dewey, Arizona, the pilot for a proposed Humboldt Unified School District
 Mural Initiative across ten schools. The architecture treats HUSD as one
 client among many, not as the shape of the app.
 
-**MuralWorks is a working name.** It is unavailable as a business name and
-will change. Every surface reads from `src/lib/brand.ts`, so renaming is one
-edit.
+Every surface reads the name from `src/lib/brand.ts` rather than hardcoding
+it, so changing it is one edit.
 
 ---
 

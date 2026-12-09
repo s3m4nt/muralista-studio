@@ -1,11 +1,11 @@
-# MuralWorks
+# Muralista Studio
 
 A private web app for four people to plan and run the Bradshaw Mountain Middle
 School mural project, replacing a binder of PDFs with one source of truth,
 built so it can extend to the other nine schools if the district approves.
 
-"MuralWorks" is a working name only. It is unavailable as a business name and
-will change. Keep branding in tokens, never hardcoded.
+Keep branding in tokens, never hardcoded: every surface reads the name from
+`src/lib/brand.ts`.
 
 ## Stack
 

@@ -1,5 +1,4 @@
-// Working name only. Trademark and domain are unresolved, so every surface
-// reads from here rather than hardcoding a string.
+// Every surface reads the name from here rather than hardcoding a string.
 const name = 'Muralista Studio';
 
 export const BRAND = {
